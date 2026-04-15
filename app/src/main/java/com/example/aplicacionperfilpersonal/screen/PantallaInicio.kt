@@ -17,10 +17,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import coil.compose.AsyncImage
 import com.example.aplicacionperfilpersonal.R
 import com.example.aplicacionperfilpersonal.viewmodel.PerfilViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalContext
+import coil.request.ImageRequest
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material3.CircularProgressIndicator
+import coil.compose.SubcomposeAsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,20 +58,38 @@ fun PantallaInicio(viewModel: PerfilViewModel, navController: NavController) {
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
 
-            // Imagen
-            AsyncImage(
-                model = R.drawable.broken_link,
-                contentDescription = "Foto de Sergio",
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data("https://i.pinimg.com/736x/ac/b6/f9/acb6f940c3bdad9bc4f8eab38ab384e3.jpg")
+                    .error(R.drawable.broken_link)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = "Foto",
+
+                contentScale = ContentScale.Crop,
+
                 modifier = Modifier
                     .size(180.dp)
-                    .clip(CircleShape)
+                    .clip(CircleShape),
+
+                loading = {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF1E88E5),
+                            modifier = Modifier.size(50.dp)
+                        )
+                    }
+                }
             )
 
             // Textos aumentados
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = perfil.nombre,
-                    fontSize = 28.sp, // Letra más grande
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = azulOscuro,
                     textAlign = TextAlign.Center
@@ -102,7 +124,7 @@ fun PantallaInicio(viewModel: PerfilViewModel, navController: NavController) {
                 onClick = { navController.navigate("detalles") },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp), // Botón más alto
+                    .height(60.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = azulOscuro),
                 shape = RoundedCornerShape(12.dp)
             ) {
